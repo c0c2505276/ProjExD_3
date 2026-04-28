@@ -165,6 +165,33 @@ class Score:
         self.img = self.fonto.render(f"Score: {self.score}", 0, self.color)
         self.screen.blit(self.img, self.rct)
 
+class Explosion:
+    """
+    爆発エフェクトクラス
+    """
+    def __init__(self, xy: tuple[int, int]):
+        """
+        爆発Surfaceを生成する
+        引数 xy：爆発中心座標
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [
+            pg.transform.rotozoom(img, 0, 1.0),
+            pg.transform.flip(img, True, False),
+        ]
+        self.rct = self.imgs[0].get_rect()
+        self.rct.center = xy
+        self.life = 10  # 表示時間
+
+    def update(self, screen: pg.Surface):
+        """
+        爆発アニメーション表示
+        """
+        if self.life > 0:
+            self.life -= 1
+            img = self.imgs[self.life % len(self.imgs)]
+            screen.blit(img, self.rct)
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -178,6 +205,7 @@ def main():
     #     bombs.append(bomb)
     #beam = None  # ゲーム初期化時にはビームは存在しない
     beam = []  # ビームのリストを初期化
+    explosions = []  # 爆発エフェクトのリストを初期化
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -203,12 +231,14 @@ def main():
         for i, bomb in enumerate(bombs):
             for j, b in enumerate(beam):
                 if b.rct.colliderect(bomb.rct): #爆弾とビームが衝突判定
+                    explosions.append(Explosion(bomb.rct.center)) #爆発エフェクトの追加
                     beam.pop(j)
                     bombs[i] = None
                     score.score += 1 #スコアを1点加算
                     bird.change_img(6, screen)
                     pg.display.update()
                     time.sleep(1)
+                    break
         score.update() #スコアの更新
 
         bombs = [bomb for bomb in bombs if bomb is not None] #爆弾リストから消滅した爆弾を削除
@@ -222,6 +252,12 @@ def main():
         pg.display.update()
         tmr += 1
         clock.tick(50)
+
+        explosions = [e for e in explosions if e.life > 0]
+        for e in explosions:
+            e.update(screen)
+
+        pg.display.update()
 
 
 if __name__ == "__main__":
