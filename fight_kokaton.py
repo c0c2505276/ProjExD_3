@@ -181,6 +181,7 @@ class Explosion:
         ]
         self.rct = self.imgs[0].get_rect()
         self.rct.center = xy
+        #別の変数のため改行
         self.life = 10  # 表示時間
 
     def update(self, screen: pg.Surface):
