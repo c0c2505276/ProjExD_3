@@ -140,12 +140,37 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Score:
+    """
+    スコアに関するクラス
+    """
+    def __init__(self, screen):
+        """
+        スコアを初期化する
+        引数 screen：画面Surface
+        """
+        self.screen = screen
+        self.fonto = pg.font.SysFont(None, 30)
+        self.color = (0, 0, 255)
+        self.score = 0
+        self.img = self.fonto.render(f"Score: {self.score}", 0, self.color)
+        self.rct = self.img.get_rect()
+        self.rct.topleft = (100, screen.get_height() - 50)
+
+
+    def update(self):
+        """
+        スコアを更新し，画面に転送する
+        """
+        self.img = self.fonto.render(f"Score: {self.score}", 0, self.color)
+        self.screen.blit(self.img, self.rct)
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
+    score = Score(screen) #スコアクラスのインスタンス生成
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     # for i in range(NUM_OF_BOMBS):
@@ -179,9 +204,11 @@ def main():
                 if beam.rct.colliderect(bomb.rct): #爆弾とビームが衝突判定
                     beam = None
                     bombs[i] = None
+                    score.score += 1 #スコアを1点加算
                     bird.change_img(6, screen)
                     pg.display.update()
                     time.sleep(1)
+        score.update() #スコアの更新
 
         bombs = [bomb for bomb in bombs if bomb is not None] #爆弾リストから消滅した爆弾を削除
 
