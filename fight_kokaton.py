@@ -171,6 +171,9 @@ def main():
                 if beam.rct.colliderect(bomb.rct): #爆弾とビームが衝突判定
                     beam = None
                     bomb = None
+                    bird.change_img(6, screen)
+                    pg.display.update()
+                    time.sleep(1)
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
